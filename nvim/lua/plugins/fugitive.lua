@@ -1,9 +1,9 @@
 return {
-    "tpope/vim-fugitive",
-    config = function ()
-        vim.keymap.set("n", "<leader>gs", vim.cmd.G)
-        vim.keymap.set("n", "<leader>gf", "<cmd>diffget //3<CR>")
-        vim.keymap.set("n", "<leader>gj", "<cmd>diffget //2<CR>")
-        vim.keymap.set("n", "<leader>gb", vim.cmd.GBrowse)
-    end
+  "tpope/vim-fugitive",
+  dependencies = { "tpope/vim-rhubarb" },
+  cmd = { "Git", "G", "GBrowse" },
+  keys = {
+    { "<leader>gs", "<cmd>Git<cr>", desc = "Git status" },
+    { "<leader>gb", "<cmd>GBrowse<cr>", desc = "Open file on GitHub" },
+  },
 }

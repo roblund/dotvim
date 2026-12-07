@@ -1,45 +1,53 @@
 return {
-	{
-		"nvim-treesitter/nvim-treesitter",
-		build = ":TSUpdate",
-		config = function()
-			require("nvim-treesitter.configs").setup({
-				ensure_installed = {
-					"javascript",
-					"typescript",
-					"lua",
-					"vim",
-					"vimdoc",
-					"query",
-					"vue",
-					"markdown",
-					"markdown_inline",
-					"css",
-					"scss",
-				},
+  "nvim-treesitter/nvim-treesitter",
+  branch = "main",
+  lazy = false,
+  build = ":TSUpdate",
+  config = function()
+    local treesitter = require("nvim-treesitter")
+    treesitter.setup({})
+    treesitter.install({
+      "vue",
+      "typescript",
+      "javascript",
+      "tsx",
+      "html",
+      "css",
+      "json",
+      "lua",
+      "markdown",
+      "markdown_inline",
+    })
 
-				sync_install = false,
-				auto_install = true,
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
+      callback = function(args)
+        local lang = vim.treesitter.language.get_lang(args.match)
+        if not lang then
+          return
+        end
 
-				highlight = {
-					enable = true,
-					additional_vim_regex_highlighting = false,
-				},
+        if vim.treesitter.language.add(lang) then
+          vim.treesitter.start(args.buf, lang)
+          return
+        end
 
-				indent = {
-					enable = true,
-				},
+        -- Auto-install a missing parser nvim-treesitter knows about, then start it
+        if require("nvim-treesitter.parsers")[lang] then
+          treesitter.install(lang):await(function(err)
+            vim.schedule(function()
+              if not err and vim.api.nvim_buf_is_valid(args.buf) and vim.treesitter.language.add(lang) then
+                vim.treesitter.start(args.buf, lang)
+              end
+            end)
+          end)
+        end
+      end,
+    })
 
-				incremental_selection = {
-					enable = true,
-					keymaps = {
-						init_selection = "<C-space>",
-						node_incremental = "<C-space>",
-						scope_incremental = false,
-						node_decremental = "<bs>",
-					},
-				},
-			})
-		end,
-	},
+    -- Incremental selection on top of Neovim's built-in an/in node selection
+    vim.keymap.set("n", "<C-space>", "van", { remap = true, desc = "Start node selection" })
+    vim.keymap.set("x", "<C-space>", "an", { remap = true, desc = "Grow selection to parent node" })
+    vim.keymap.set("x", "<BS>", "in", { remap = true, desc = "Shrink selection to child node" })
+  end,
 }
