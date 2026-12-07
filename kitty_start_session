@@ -1,19 +1,34 @@
-layout fat
+layout tall
 cd ~/Code/webmap/code/webmap/src
+launch --title webmap zsh
 launch zsh
+
+new_tab offroad
+layout tall
+cd ~/Code/offroad-web/
 launch zsh
 launch zsh
 
-new_tab
-layout fat
+new_tab fish
+layout tall
+cd ~/Code/fish-web/
+launch zsh
+launch zsh
+
+new_tab backcountry
+layout tall
+cd ~/Code/backcountry-web/
+launch zsh
+launch zsh
+
+new_tab markups-web
+layout tall
 cd ~/Code/markups-web/
 launch zsh
 launch zsh
-launch zsh
 
-new_tab
-layout fat
+new_tab content-collections-web
+layout tall
 cd ~/Code/content-collections-web/
-launch zsh
 launch zsh
 launch zsh
